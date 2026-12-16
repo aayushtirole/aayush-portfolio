@@ -86,6 +86,50 @@ body {
   backface-visibility: hidden;
 }
 
+@keyframes clientsMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.client-marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 clamp(28px, 8vw, 110px),
+    #000 calc(100% - clamp(28px, 8vw, 110px)),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 clamp(28px, 8vw, 110px),
+    #000 calc(100% - clamp(28px, 8vw, 110px)),
+    transparent
+  );
+}
+
+.client-marquee-track {
+  animation: clientsMarquee 60s linear infinite;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.client-marquee-reduced {
+  overflow-x: auto;
+  mask-image: none;
+  -webkit-mask-image: none;
+  scrollbar-width: thin;
+}
+
+.client-marquee-static {
+  animation: none;
+  transform: none;
+}
+
 /* GPU Shape Spin Keyframes (Compositor only, off-main-thread) */
 @keyframes spinSlow {
   from {
