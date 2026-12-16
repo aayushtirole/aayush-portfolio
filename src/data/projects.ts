@@ -137,6 +137,8 @@ const additionalShortIds = [
   "1XMBQadG97LL0UGiwIdXSWQB26gXzyOEE",
   "1lwhG1VDhWCH8QYeVxWUAXn1y0a4yn7S1",
   "1svJZfeJPgHSN8rRFokcXE_mXx_ogOpdk",
+  "1A97ahvuVW9bh_z8zefoZe6CaEA11li2a",
+  "1FZ7Cxk0Seb2p5KQZ9pm61vW0gnn58d_B",
   "1vC39WeHByLESAFVc69-hYCw2l7ngvitd",
   "1yeYBSQyP-M292Y6bp2jMlsz-Dnd15LCa",
 ];
