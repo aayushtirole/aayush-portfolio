@@ -30,13 +30,47 @@ export async function GET(request: Request, { params }: RouteContext) {
   upstreamUrl.searchParams.set("confirm", "t");
 
   const range = request.headers.get("range");
-  const upstream = await fetch(upstreamUrl, {
-    headers: range ? { range } : undefined,
-    cache: "no-store",
-    redirect: "follow",
-    signal: request.signal,
-  });
+  let upstream: Response | undefined;
+  let lastError: unknown;
+
+  for (const candidate of [upstreamUrl.toString(), `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}&confirm=t`]) {
+    try {
+      const response = await fetch(candidate, {
+        headers: range ? { range } : undefined,
+        cache: "no-store",
+        redirect: "follow",
+        signal: request.signal,
+      });
+      const candidateType = response.headers.get("content-type") ?? "";
+      if (response.ok || response.status === 206 || response.status === 416) {
+        if (response.status === 416 || candidateType.startsWith("video/")) {
+          upstream = response;
+          break;
+        }
+      }
+      await response.body?.cancel();
+      lastError = new Error(`Google Drive returned ${response.status} ${candidateType}`);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  if (!upstream) {
+    if (lastError instanceof Error) {
+      console.error("Google Drive video proxy failure:", id, lastError.message);
+    }
+    return new Response("The video source is unavailable.", { status: 502 });
+  }
   const contentType = upstream.headers.get("content-type") ?? "";
+
+  if (upstream.status === 416) {
+    const contentRange = upstream.headers.get("content-range");
+    await upstream.body?.cancel();
+    return new Response(null, {
+      status: 416,
+      headers: contentRange ? { "Content-Range": contentRange } : undefined,
+    });
+  }
 
   if (
     (!upstream.ok && upstream.status !== 206) ||

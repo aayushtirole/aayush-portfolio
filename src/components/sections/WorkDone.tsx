@@ -366,15 +366,14 @@ export default function WorkDone() {
       {/* Video Lightbox */}
       {selectedProject && (
         <VideoLightbox
+          key={selectedProject.id}
           isOpen={true}
           onClose={() => setSelectedProject(null)}
           youtubeId={selectedProject.youtubeId}
-          embedUrl={selectedProject.embedUrl}
+          embedUrl={selectedProject.embedUrl ?? selectedProject.originalUrl}
           poster={selectedProject.poster}
           aspectRatio={selectedProject.aspectRatio}
-          enableAudioOnInteraction
-          pauseOnlyProjectVideos
-          useDrivePreview
+          projectPlayback
           title={selectedProject.title}
         />
       )}

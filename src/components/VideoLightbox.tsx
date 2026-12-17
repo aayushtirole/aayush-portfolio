@@ -12,9 +12,7 @@ interface VideoLightboxProps {
   title?: string;
   poster?: string;
   aspectRatio?: "16:9" | "9:16";
-  enableAudioOnInteraction?: boolean;
-  pauseOnlyProjectVideos?: boolean;
-  useDrivePreview?: boolean;
+  projectPlayback?: boolean;
 }
 
 function getYouTubeVideoId(source?: string) {
@@ -67,24 +65,26 @@ export default function VideoLightbox({
   title = "Video Preview",
   poster,
   aspectRatio = "16:9",
-  enableAudioOnInteraction = false,
-  pauseOnlyProjectVideos = false,
-  useDrivePreview = false,
+  projectPlayback = false,
 }: VideoLightboxProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasPlaybackError, setHasPlaybackError] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
+  const [showDrivePreview, setShowDrivePreview] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const driveVideoId = embedUrl?.match(
     /drive\.google\.com\/file\/d\/([^/]+)\/preview/,
   )?.[1];
   const resolvedYouTubeId =
     getYouTubeVideoId(youtubeId) ?? getYouTubeVideoId(embedUrl);
+  const localMp4 = projectPlayback && /^\/(?!\/)[^?#]+\.mp4(?:[?#]|$)/i.test(embedUrl ?? "");
+  const nativeSource = driveVideoId ? `/api/videos/${driveVideoId}` : localMp4 && embedUrl;
   const youtubeEmbedUrl =
     resolvedYouTubeId && typeof window !== "undefined"
       ? getYouTubeEmbedUrl(resolvedYouTubeId, window.location.origin)
       : undefined;
+  const frameSource = showDrivePreview ? embedUrl : youtubeEmbedUrl;
   const thumbnail =
     poster ||
     (resolvedYouTubeId
@@ -92,10 +92,16 @@ export default function VideoLightbox({
       : "/reel-hero-poster.jpg");
 
   const closePlayer = useCallback(() => {
+    const video = videoRef.current;
+    if (video) {
+      video.pause();
+      video.currentTime = 0;
+    }
     setIsPlaying(false);
     setIsLoaded(false);
     setHasPlaybackError(false);
     setIsBuffering(false);
+    setShowDrivePreview(false);
     onClose();
   }, [onClose]);
 
@@ -116,13 +122,29 @@ export default function VideoLightbox({
   }, [isOpen, closePlayer]);
 
   useEffect(() => {
-    if (!isOpen || !isPlaying || !pauseOnlyProjectVideos) return;
+    if (!isOpen || !isPlaying || !projectPlayback) return;
     document.querySelectorAll<HTMLVideoElement>("video[data-project-player]").forEach((video) => {
       if (video !== videoRef.current) video.pause();
     });
-  }, [isOpen, isPlaying, pauseOnlyProjectVideos]);
+  }, [isOpen, isPlaying, projectPlayback]);
 
-  const startDriveVideo = () => {
+  useEffect(() => {
+    if (!nativeSource || !isOpen || !isPlaying || hasPlaybackError) return;
+    if (isLoaded && !isBuffering) return;
+    const timeout = window.setTimeout(() => {
+      videoRef.current?.pause();
+      setHasPlaybackError(true);
+      setIsBuffering(false);
+    }, 45000);
+    return () => window.clearTimeout(timeout);
+  }, [nativeSource, isOpen, isPlaying, hasPlaybackError, isLoaded, isBuffering]);
+
+  const handlePlayRejection = (error: DOMException) => {
+    if (error.name !== "AbortError") setHasPlaybackError(true);
+    setIsBuffering(false);
+  };
+
+  const startVideo = () => {
     setIsLoaded(false);
     setHasPlaybackError(false);
     setIsBuffering(true);
@@ -130,22 +152,31 @@ export default function VideoLightbox({
 
     const video = videoRef.current;
     if (!video) return;
-    if (enableAudioOnInteraction) {
-      video.muted = false;
-      video.volume = 1;
-    }
+    document.querySelectorAll<HTMLVideoElement>("video[data-project-player]").forEach((otherVideo) => {
+      if (otherVideo !== video) otherVideo.pause();
+    });
+    video.muted = false;
+    video.volume = 1;
     video.controls = true;
-    void video.play().catch(() => setIsBuffering(false));
+    void video.play().catch(handlePlayRejection);
   };
 
-  const retryDriveVideo = () => {
+  const retryVideo = () => {
     const video = videoRef.current;
     if (!video) return;
     setIsLoaded(false);
     setHasPlaybackError(false);
     setIsBuffering(true);
+    video.muted = false;
+    video.volume = 1;
     video.load();
-    void video.play().catch(() => setIsBuffering(false));
+    video.addEventListener(
+      "loadedmetadata",
+      () => {
+        void video.play().catch(handlePlayRejection);
+      },
+      { once: true },
+    );
   };
 
   return (
@@ -186,55 +217,12 @@ export default function VideoLightbox({
             }`}
             onClick={(event) => event.stopPropagation()}
           >
-            {driveVideoId && useDrivePreview ? (
-              <div className="relative h-full w-full">
-                {isPlaying ? (
-                  <>
-                    {!isLoaded && (
-                      <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-950 text-white text-xs font-bold uppercase tracking-widest">
-                        Loading video…
-                      </div>
-                    )}
-                    <iframe
-                      key={driveVideoId}
-                      src={`https://drive.google.com/file/d/${driveVideoId}/preview`}
-                      title={title}
-                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                      allowFullScreen
-                      onLoad={() => setIsLoaded(true)}
-                      className="h-full w-full border-0"
-                    />
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsLoaded(false);
-                      setIsPlaying(true);
-                    }}
-                    aria-label={`Play ${title}`}
-                    className="absolute inset-0 z-10 flex items-center justify-center group"
-                  >
-                    <Image
-                      src={thumbnail}
-                      alt=""
-                      fill
-                      sizes="(max-width: 768px) 100vw, 80vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <span className="absolute inset-0 bg-black/40 group-hover:bg-black/25 transition-colors" />
-                    <span className="relative z-10 w-20 h-20 rounded-full bg-white text-black flex items-center justify-center font-bold pl-1 group-hover:scale-110 transition-transform">
-                      ▶
-                    </span>
-                  </button>
-                )}
-              </div>
-            ) : driveVideoId ? (
+            {nativeSource && !showDrivePreview && !resolvedYouTubeId ? (
               <div className="relative h-full w-full">
                 <video
                   ref={videoRef}
-                  data-project-player={pauseOnlyProjectVideos ? "" : undefined}
-                  src={`/api/videos/${driveVideoId}`}
+                  data-project-player={projectPlayback ? "" : undefined}
+                  src={nativeSource}
                   poster={thumbnail}
                   controls={isPlaying}
                   playsInline
@@ -244,6 +232,7 @@ export default function VideoLightbox({
                     setIsBuffering(false);
                   }}
                   onWaiting={() => setIsBuffering(true)}
+                  onCanPlay={projectPlayback ? () => setIsBuffering(false) : undefined}
                   onPlaying={() => setIsBuffering(false)}
                   onError={() => {
                     setHasPlaybackError(true);
@@ -257,7 +246,7 @@ export default function VideoLightbox({
                 {!isPlaying && (
                   <button
                     type="button"
-                    onClick={startDriveVideo}
+                    onClick={startVideo}
                     aria-label={`Play ${title}`}
                     className="absolute inset-0 z-10 flex items-center justify-center group"
                   >
@@ -286,13 +275,42 @@ export default function VideoLightbox({
                     <p className="text-sm">This video couldn&apos;t be loaded.</p>
                     <button
                       type="button"
-                      onClick={retryDriveVideo}
+                      onClick={retryVideo}
                       className="rounded-full bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-black"
                     >
                       Try again
                     </button>
+                    {projectPlayback && driveVideoId && (
+                      <button
+                        type="button"
+                        className="text-sm underline"
+                        onClick={() => {
+                          setIsLoaded(false);
+                          setIsBuffering(false);
+                          setHasPlaybackError(false);
+                          setShowDrivePreview(true);
+                        }}
+                      >
+                        Play Drive preview
+                      </button>
+                    )}
                   </div>
                 )}
+              </div>
+            ) : isPlaying && projectPlayback && (hasPlaybackError || !frameSource) ? (
+              <div role="alert" className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-neutral-950 p-6 text-center text-white">
+                <p className="text-sm">This video couldn&apos;t be loaded.</p>
+                <button
+                  type="button"
+                  className="rounded-full bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-black"
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setHasPlaybackError(false);
+                    setShowDrivePreview(false);
+                  }}
+                >
+                  Try again
+                </button>
               </div>
             ) : isPlaying ? (
               <>
@@ -302,12 +320,13 @@ export default function VideoLightbox({
                   </div>
                 )}
                 <iframe
-                  key={youtubeEmbedUrl || embedUrl || resolvedYouTubeId}
-                  src={youtubeEmbedUrl || embedUrl || ""}
+                  key={frameSource || embedUrl}
+                  src={frameSource || embedUrl}
                   title={title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                   referrerPolicy="strict-origin-when-cross-origin"
+                  onError={projectPlayback ? () => setHasPlaybackError(true) : undefined}
                   onLoad={() => setIsLoaded(true)}
                   className="w-full h-full border-0"
                 />
