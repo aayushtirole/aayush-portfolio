@@ -33,12 +33,23 @@ export default function ProjectCard({
   return (
     <article
       onClick={() => onOpen(project)}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="group cursor-pointer w-full bg-white text-black border border-black/10 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300"
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen(project);
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`Play ${project.title}`}
+      className="group/card w-full cursor-pointer overflow-hidden rounded-2xl border border-black/10 bg-white text-black transition-all duration-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-yellow"
     >
       {/* 16:9 Media Frame */}
-      <div className="relative w-full aspect-video overflow-hidden bg-neutral-900">
+      <div
+        className="group/media relative w-full aspect-video overflow-hidden bg-neutral-900"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
         {!thumbnailFailed && (
           <Image
             src={imgSrc}
@@ -54,21 +65,18 @@ export default function ProjectCard({
                 setThumbnailFailed(true);
               }
             }}
-            className={`object-cover transition-transform duration-700 ease-out ${
-              isHovered ? "scale-105" : "scale-100"
-            }`}
+            className="object-cover transition-transform duration-700 ease-out group-hover/media:scale-105 motion-reduce:transition-none"
           />
         )}
 
         {/* Play Overlay */}
         <div
-          className={`absolute inset-0 bg-black/25 flex items-center justify-center transition-opacity duration-300 ${
-            isHovered ? "opacity-100" : "opacity-0"
-          }`}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 ease-out group-hover/media:opacity-100 group-focus-visible/card:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
         >
-          <div className="px-6 py-2.5 rounded-full bg-white text-black font-bold text-xs uppercase tracking-widest shadow-lg flex items-center gap-2 transform transition-transform group-hover:scale-105">
+          <div className="flex scale-90 transform items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-bold uppercase tracking-widest text-black shadow-lg transition-transform duration-300 ease-out group-hover/media:scale-100 group-focus-visible/card:scale-100 [@media(hover:none)]:scale-100 motion-reduce:transition-none">
             <span className="text-[10px]">▶</span>
-            <span>Watch Edit</span>
+            <span>Watch</span>
           </div>
         </div>
 
@@ -84,7 +92,7 @@ export default function ProjectCard({
       <div className="p-6 md:p-8 flex flex-col justify-between gap-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="font-extrabold text-xl md:text-2xl lg:text-3xl tracking-tight uppercase leading-snug group-hover:text-black transition-colors">
+            <h3 className="font-extrabold text-xl md:text-2xl lg:text-3xl tracking-tight uppercase leading-snug group-hover/card:text-black transition-colors">
               {project.title}
             </h3>
             <p className="text-sm md:text-base font-medium text-neutral-500 mt-1">
@@ -94,7 +102,7 @@ export default function ProjectCard({
 
           {/* 1-2 Pastel Sticker Shapes on the right */}
           <div className="flex items-center gap-2 shrink-0 pt-1">
-            <div className="transform group-hover:rotate-12 transition-transform duration-300">
+            <div className="transform group-hover/card:rotate-12 transition-transform duration-300">
               <Shape
                 type={sticker1.type}
                 fill={sticker1.fill}

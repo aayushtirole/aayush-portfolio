@@ -143,21 +143,33 @@ export default function WorkDone() {
                     <article
                       key={project.id}
                       onClick={() => setSelectedProject(project)}
-                      className="group cursor-pointer bg-white border border-black/10 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setSelectedProject(project);
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Play ${project.title}`}
+                      className="group/card flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-white transition-all duration-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-yellow"
                     >
                       {/* 9:16 Vertical Reel Frame */}
-                      <div className="relative w-full aspect-[9/16] overflow-hidden bg-neutral-900">
+                      <div className="group/media relative w-full aspect-[9/16] overflow-hidden bg-neutral-900">
                         <Image
                           src={project.poster}
                           alt={project.title}
                           fill
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                          className="object-cover transition-transform duration-700 ease-out group-hover/media:scale-105 motion-reduce:transition-none"
                         />
 
                         {/* Play button overlay */}
-                        <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                          <div className="w-14 h-14 rounded-full bg-white text-black flex items-center justify-center font-bold pl-0.5 shadow-lg group-hover:scale-110 transition-transform">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 ease-out group-hover/media:opacity-100 group-focus-visible/card:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
+                        >
+                          <div className="flex h-14 w-14 scale-90 items-center justify-center rounded-full bg-white pl-0.5 font-bold text-black shadow-lg transition-transform duration-300 ease-out group-hover/media:scale-100 group-focus-visible/card:scale-100 [@media(hover:none)]:scale-100 motion-reduce:transition-none">
                             ▶
                           </div>
                         </div>
@@ -173,7 +185,7 @@ export default function WorkDone() {
                       {/* Info */}
                       <div className="p-5 flex flex-col gap-2">
                         <div className="flex items-center justify-between gap-2">
-                          <h4 className="font-extrabold text-base tracking-tight uppercase group-hover:text-black">
+                          <h4 className="font-extrabold text-base tracking-tight uppercase group-hover/card:text-black">
                             {project.title}
                           </h4>
                           <Shape
@@ -233,18 +245,30 @@ export default function WorkDone() {
                             <article
                               key={project.id}
                               onClick={() => setSelectedProject(project)}
-                              className="group cursor-pointer bg-white border border-black/10 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+                              onKeyDown={(event) => {
+                                if (event.key === "Enter" || event.key === " ") {
+                                  event.preventDefault();
+                                  setSelectedProject(project);
+                                }
+                              }}
+                              role="button"
+                              tabIndex={0}
+                              aria-label={`Play ${project.title}`}
+                              className="group/card flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-white transition-all duration-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-yellow"
                             >
-                              <div className="relative w-full aspect-[9/16] overflow-hidden bg-neutral-900">
+                              <div className="group/media relative w-full aspect-[9/16] overflow-hidden bg-neutral-900">
                                 <Image
                                   src={project.poster}
                                   alt={project.title}
                                   fill
                                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                  className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                                  className="object-cover transition-transform duration-700 ease-out group-hover/media:scale-105 motion-reduce:transition-none"
                                 />
-                                <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                                  <div className="w-14 h-14 rounded-full bg-white text-black flex items-center justify-center font-bold pl-0.5 shadow-lg group-hover:scale-110 transition-transform">
+                                <div
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 ease-out group-hover/media:opacity-100 group-focus-visible/card:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
+                                >
+                                  <div className="flex h-14 w-14 scale-90 items-center justify-center rounded-full bg-white pl-0.5 font-bold text-black shadow-lg transition-transform duration-300 ease-out group-hover/media:scale-100 group-focus-visible/card:scale-100 [@media(hover:none)]:scale-100 motion-reduce:transition-none">
                                     ▶
                                   </div>
                                 </div>
@@ -257,7 +281,7 @@ export default function WorkDone() {
 
                               <div className="p-5 flex flex-col gap-2">
                                 <div className="flex items-center justify-between gap-2">
-                                  <h4 className="font-extrabold text-base tracking-tight uppercase group-hover:text-black">
+                                  <h4 className="font-extrabold text-base tracking-tight uppercase group-hover/card:text-black">
                                     {project.title}
                                   </h4>
                                   <Shape
@@ -306,11 +330,27 @@ export default function WorkDone() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
                   {projects.filter((p) => p.collection === "ai").map((project) => (
-                    <article key={project.id} onClick={() => setSelectedProject(project)} className="group cursor-pointer rounded-2xl overflow-hidden border border-black/10 bg-white">
-                      <div className="relative aspect-[9/16] md:aspect-video overflow-hidden bg-neutral-900">
-                        <Image src={project.poster} alt={project.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover group-hover:scale-105 transition-transform duration-700" />
-                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/5 transition-colors flex items-center justify-center">
-                          <div className="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center shadow-lg">▶</div>
+                    <article
+                      key={project.id}
+                      onClick={() => setSelectedProject(project)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setSelectedProject(project);
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Play ${project.title}`}
+                      className="group/card cursor-pointer overflow-hidden rounded-2xl border border-black/10 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-yellow"
+                    >
+                      <div className="group/media relative aspect-[9/16] overflow-hidden bg-neutral-900 md:aspect-video">
+                        <Image src={project.poster} alt={project.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transition-transform duration-700 group-hover/media:scale-105 motion-reduce:transition-none" />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 ease-out group-hover/media:opacity-100 group-focus-visible/card:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
+                        >
+                          <div className="flex h-16 w-16 scale-90 items-center justify-center rounded-full bg-white text-black shadow-lg transition-transform duration-300 ease-out group-hover/media:scale-100 group-focus-visible/card:scale-100 [@media(hover:none)]:scale-100 motion-reduce:transition-none">▶</div>
                         </div>
                       </div>
                       <div className="p-6">
@@ -370,7 +410,8 @@ export default function WorkDone() {
           isOpen={true}
           onClose={() => setSelectedProject(null)}
           youtubeId={selectedProject.youtubeId}
-          embedUrl={selectedProject.embedUrl ?? selectedProject.originalUrl}
+          embedUrl={selectedProject.embedUrl}
+          originalUrl={selectedProject.originalUrl}
           poster={selectedProject.poster}
           aspectRatio={selectedProject.aspectRatio}
           projectPlayback

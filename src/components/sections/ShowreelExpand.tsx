@@ -43,7 +43,7 @@ export default function ShowreelExpand() {
             willChange: "transform",
             transform: "translateZ(0)",
           }}
-          className="relative w-full max-w-[1200px] aspect-video overflow-hidden rounded-2xl shadow-2xl bg-neutral-900 border border-white/10"
+          className="group/showreel relative w-full max-w-[1200px] aspect-video overflow-hidden rounded-2xl shadow-2xl bg-neutral-900 border border-white/10"
         >
           {/* Muted autoplay loop video */}
           <video
@@ -59,18 +59,21 @@ export default function ShowreelExpand() {
           </video>
 
           {/* Centered Watch Full Reel Pill Button */}
-          <div className="absolute inset-0 bg-black/20 hover:bg-black/40 transition-colors flex items-center justify-center pointer-events-auto">
-            <motion.button
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.95 }}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-black/20 opacity-0 transition-opacity duration-300 ease-out group-hover/showreel:opacity-100 group-focus-visible/showreel:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
+          />
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <button
+              type="button"
               onClick={() => setIsLightboxOpen(true)}
-              className="px-8 py-4 rounded-full bg-white text-black font-extrabold text-sm uppercase tracking-widest shadow-2xl flex items-center gap-3 group"
+              className="pointer-events-none flex scale-90 items-center gap-3 rounded-full bg-white px-8 py-4 text-sm font-extrabold uppercase tracking-widest text-black opacity-0 shadow-2xl transition-[opacity,transform] duration-300 ease-out group-hover/showreel:pointer-events-auto group-hover/showreel:opacity-100 group-hover/showreel:scale-100 group-focus-visible/showreel:pointer-events-auto group-focus-visible/showreel:opacity-100 group-focus-visible/showreel:scale-100 focus-visible:ring-2 focus-visible:ring-yellow [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:scale-100 active:scale-95 motion-reduce:transition-none"
             >
-              <span className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-xs pl-0.5 group-hover:bg-yellow group-hover:text-black transition-colors">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black pl-0.5 text-xs text-white transition-colors group-hover/showreel:bg-yellow group-hover/showreel:text-black group-focus-visible/showreel:bg-yellow group-focus-visible/showreel:text-black">
                 ▶
               </span>
               <span>Watch full reel</span>
-            </motion.button>
+            </button>
           </div>
 
           {/* Corner subtle watermark */}
