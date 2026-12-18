@@ -36,7 +36,7 @@ const featuredProjects: Project[] = [
     format: "short",
     embedUrl: drivePreview("1UlTHLaQ3pKereafpAVN_bsyoZPEJ9xZa"),
     originalUrl: driveOriginal("1UlTHLaQ3pKereafpAVN_bsyoZPEJ9xZa"),
-    poster: drivePoster("1UlTHLaQ3pKereafpAVN_bsyoZPEJ9xZa"),
+    poster: "/tesla-thumbnail-v2.png",
     aspectRatio: "16:9",
     featured: true,
     displayOrder: 1,

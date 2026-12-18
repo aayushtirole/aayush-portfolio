@@ -19,7 +19,8 @@ const MENU_ITEMS = [
 ];
 
 const SOCIAL_LINKS = [
-  { label: "Instagram", href: "https://www.instagram.com/aayush_cuts/" },
+  { label: "Instagram", href: "https://www.instagram.com/aayushtirole7/" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/aayush-tirole-8421b4256" },
   { label: "X / Twitter", href: "https://x.com/AayushTirole7" },
 ];
 

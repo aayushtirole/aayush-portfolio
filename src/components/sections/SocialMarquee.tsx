@@ -5,7 +5,8 @@ import Marquee from "@/components/Marquee";
 import Shape from "@/components/Shape";
 
 const SOCIAL_ITEMS = [
-  { text: "Reels on Instagram", icon: "✦", href: "https://www.instagram.com/aayush_cuts/" },
+  { text: "Reels on Instagram", icon: "✦", href: "https://www.instagram.com/aayushtirole7/" },
+  { text: "Connect on LinkedIn", icon: "in", href: "https://www.linkedin.com/in/aayush-tirole-8421b4256" },
   { text: "Updates on X", icon: "✕", href: "https://x.com/AayushTirole7" },
   { text: "Email for Projects", icon: "●", href: "mailto:aayushtirole22@gmail.com" },
 ];

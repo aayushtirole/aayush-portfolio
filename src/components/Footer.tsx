@@ -53,7 +53,8 @@ export default function Footer() {
           {/* Big Icons (YT, IG, X, DC) */}
           <div className="flex items-center gap-4">
             {[
-              { label: "IG", name: "Instagram", href: "https://www.instagram.com/aayush_cuts/" },
+              { label: "IG", name: "Instagram", href: "https://www.instagram.com/aayushtirole7/" },
+              { label: "IN", name: "LinkedIn", href: "https://www.linkedin.com/in/aayush-tirole-8421b4256" },
               { label: "X", name: "X (Twitter)", href: "https://x.com/AayushTirole7" },
             ].map((s) => (
               <a

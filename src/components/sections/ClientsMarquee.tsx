@@ -5,8 +5,6 @@ import Marquee from "@/components/Marquee";
 import Shape from "@/components/Shape";
 
 const CLIENTS_AND_TOOLS = [
-  "NXTWAVE TECHNOLOGIES",
-  "YOUTUBE FOR BRANDS",
   "AFTER EFFECTS",
   "ADOBE ILLUSTRATOR",
   "PREMIERE PRO",
