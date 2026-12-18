@@ -21,7 +21,10 @@ function hasVideoSignature(bytes: Uint8Array) {
   const text = (start: number, length: number) =>
     String.fromCharCode(...bytes.slice(start, start + length));
 
-  if (bytes.length >= 8 && ["ftyp", "styp", "moov", "free"].includes(text(4, 4))) {
+  if (
+    bytes.length >= 8 &&
+    ["ftyp", "styp", "moov", "free", "wide", "mdat"].includes(text(4, 4))
+  ) {
     return true;
   }
   if (bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 &&
@@ -33,8 +36,7 @@ function hasVideoSignature(bytes: Uint8Array) {
 }
 
 async function peekVideoBody(body: ReadableStream<Uint8Array>) {
-  const [probeBody, stream] = body.tee();
-  const reader = probeBody.getReader();
+  const reader = body.getReader();
   const chunks: Uint8Array[] = [];
   let length = 0;
 
@@ -42,19 +44,45 @@ async function peekVideoBody(body: ReadableStream<Uint8Array>) {
     while (length < 12) {
       const { done, value } = await reader.read();
       if (done) break;
-      chunks.push(value);
-      length += value.length;
+      if (value.byteLength > 0) {
+        chunks.push(value);
+        length += value.byteLength;
+      }
     }
-  } finally {
-    await reader.cancel();
+  } catch (error) {
+    await reader.cancel(error).catch(() => {});
+    throw error;
   }
 
-  const prefix = new Uint8Array(length);
+  const prefixLength = Math.min(length, 12);
+  const prefix = new Uint8Array(prefixLength);
   let offset = 0;
   for (const chunk of chunks) {
-    prefix.set(chunk, offset);
-    offset += chunk.length;
+    if (offset >= prefixLength) break;
+    const slice = chunk.subarray(0, prefixLength - offset);
+    prefix.set(slice, offset);
+    offset += slice.byteLength;
   }
+
+  let index = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      if (index < chunks.length) {
+        controller.enqueue(chunks[index++]);
+        return;
+      }
+      const { done, value } = await reader.read();
+      if (done) {
+        controller.close();
+        return;
+      }
+      controller.enqueue(value);
+    },
+    cancel(reason) {
+      return reader.cancel(reason);
+    },
+  });
+
   return { prefix, stream };
 }
 
@@ -87,12 +115,16 @@ export async function GET(request: Request, { params }: RouteContext) {
   ]) {
     const controller = new AbortController();
     const abortOnRequest = () => controller.abort(request.signal.reason);
+    let timedOut = false;
     if (request.signal.aborted) {
       abortOnRequest();
     } else {
       request.signal.addEventListener("abort", abortOnRequest, { once: true });
     }
-    const timeout = setTimeout(() => controller.abort(), 10_000);
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 15_000);
 
     try {
       const response = await fetch(candidate, {
@@ -103,6 +135,7 @@ export async function GET(request: Request, { params }: RouteContext) {
       });
       const candidateType = (response.headers.get("content-type") ?? "").toLowerCase();
       if (response.status === 416) {
+        clearTimeout(timeout);
         upstream = response;
         break;
       }
@@ -115,6 +148,7 @@ export async function GET(request: Request, { params }: RouteContext) {
         !supportedType ||
         !response.body
       ) {
+        clearTimeout(timeout);
         await response.body?.cancel();
         lastError = new Error(
           `Google Drive returned ${response.status} ${candidateType}`,
@@ -127,6 +161,7 @@ export async function GET(request: Request, { params }: RouteContext) {
         contentRange?.match(/^bytes (\d+)-/i)?.[1];
       const startsAtZero = start === undefined || start === "0";
       const { prefix, stream } = await peekVideoBody(response.body);
+      clearTimeout(timeout);
       const signatureValid = hasVideoSignature(prefix);
       const hasEnoughBytesToCheck = prefix.length >= 8;
       const isOctetStream = candidateType.startsWith("application/octet-stream");
@@ -151,9 +186,9 @@ export async function GET(request: Request, { params }: RouteContext) {
       });
       break;
     } catch (error) {
-      lastError = error;
-    } finally {
       clearTimeout(timeout);
+      lastError = timedOut ? new Error("Google Drive video request timed out") : error;
+    } finally {
       request.signal.removeEventListener("abort", abortOnRequest);
     }
   }
