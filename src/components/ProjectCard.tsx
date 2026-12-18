@@ -55,6 +55,7 @@ export default function ProjectCard({
             src={imgSrc}
             alt={project.title}
             fill
+            unoptimized={imgSrc.startsWith("http")}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             onError={() => {
               if (project.youtubeId && imgSrc.includes("maxresdefault")) {

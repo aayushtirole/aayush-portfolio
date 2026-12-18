@@ -160,6 +160,7 @@ export default function WorkDone() {
                           src={project.poster}
                           alt={project.title}
                           fill
+                          unoptimized={project.poster.startsWith("http")}
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                           className="object-cover transition-transform duration-700 ease-out group-hover/media:scale-105 motion-reduce:transition-none"
                         />
@@ -261,6 +262,7 @@ export default function WorkDone() {
                                   src={project.poster}
                                   alt={project.title}
                                   fill
+                                  unoptimized={project.poster.startsWith("http")}
                                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                   className="object-cover transition-transform duration-700 ease-out group-hover/media:scale-105 motion-reduce:transition-none"
                                 />
@@ -345,7 +347,7 @@ export default function WorkDone() {
                       className="group/card cursor-pointer overflow-hidden rounded-2xl border border-black/10 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-yellow"
                     >
                       <div className="group/media relative aspect-[9/16] overflow-hidden bg-neutral-900 md:aspect-video">
-                        <Image src={project.poster} alt={project.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transition-transform duration-700 group-hover/media:scale-105 motion-reduce:transition-none" />
+                        <Image src={project.poster} alt={project.title} fill unoptimized={project.poster.startsWith("http")} sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transition-transform duration-700 group-hover/media:scale-105 motion-reduce:transition-none" />
                         <div
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 ease-out group-hover/media:opacity-100 group-focus-visible/card:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
