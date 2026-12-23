@@ -65,7 +65,7 @@ export default function WorkDone() {
           <div className="space-y-12">
             <div className="flex items-center justify-between border-b border-black/10 pb-4">
               <span className="text-xs font-extrabold uppercase tracking-widest text-neutral-500">
-                {"// FEATURED EDITS (05)"}
+                {`// FEATURED EDITS (${String(featuredProjects.length).padStart(2, "0")})`}
               </span>
               <span className="text-xs font-extrabold uppercase tracking-widest text-neutral-500">
                 FULL-BLEED SELECTION

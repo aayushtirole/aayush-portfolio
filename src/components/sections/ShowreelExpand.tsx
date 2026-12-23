@@ -89,7 +89,7 @@ export default function ShowreelExpand() {
       <VideoLightbox
         isOpen={isLightboxOpen}
         onClose={() => setIsLightboxOpen(false)}
-        embedUrl="https://drive.google.com/file/d/1fQG2HPpWJxtFT77hhQifJ7JM9J88QmCb/preview"
+        youtubeId="ItRW5RR6En8"
         title="Aayush Tirole — Motion and Editing Reel"
         poster="https://lh3.googleusercontent.com/d/1fQG2HPpWJxtFT77hhQifJ7JM9J88QmCb=w1000"
       />

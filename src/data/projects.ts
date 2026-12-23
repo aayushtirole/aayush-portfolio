@@ -30,6 +30,20 @@ const drivePoster = (id: string) =>
 
 const featuredProjects: Project[] = [
   {
+    id: "november-placement-intro",
+    title: "November Placement Video Intro",
+    category: "Short-Form / Career & Education",
+    format: "short",
+    youtubeId: "MzFzaYS5Ku8",
+    poster: youtubePoster("MzFzaYS5Ku8"),
+    aspectRatio: "16:9",
+    featured: true,
+    displayOrder: 6,
+    duration: "0:48",
+    description: "Opening sequence for a video about November placements.",
+    tags: ["Education", "Video Editing", "Intro"],
+  },
+  {
     id: "tesla-car-animation",
     title: "Tesla car animation",
     category: "Motion Design / Automotive Animation",
@@ -198,7 +212,7 @@ const longFormProjects: Project[] = [
   },
   {
     id: "long-drive-work",
-    title: "Long-Form Drive Video",
+    title: "Kibba Kibbi 2",
     category: "Long-Form / YouTube",
     format: "long",
     embedUrl: drivePreview("10YRDdmuamAAkLfDg9iByYT4d7yzzwjZW"),
@@ -261,15 +275,15 @@ const aiProjects: Project[] = [
 ];
 
 const folderShortProjects: Project[] = [
-  ["14qD-Lb4y-VLXgMwmwYAUgqvIR-y8y4D3", "motilal reel 1 final v2.mp4"],
-  ["1K0m6z31HqAKYYpld6De1MwVgT4mT-_Sy", "motilal reel 2 final v2.mp4"],
-  ["1SmvJF9Xk29F1uJdVwa9wxBzaay4J0hKP", "motilal reel 3-final.mp4"],
-  ["1xzr78O2M2hu-JDjoNhgHWFaFGeGab70A", "motilal reel 4-draft 3.mp4"],
-  ["1MoVZvojjue9TJ0Nym8G_FxByxSNK4PNq", "motilal reel 5 final v2.mp4"],
-  ["1zrtrINK1KMsP1ya91ORt9_U4tVzZyUTG", "motilal reel 6 final v2.mp4"],
-].map(([id, title], index) => ({
+  "14qD-Lb4y-VLXgMwmwYAUgqvIR-y8y4D3",
+  "1K0m6z31HqAKYYpld6De1MwVgT4mT-_Sy",
+  "1SmvJF9Xk29F1uJdVwa9wxBzaay4J0hKP",
+  "1xzr78O2M2hu-JDjoNhgHWFaFGeGab70A",
+  "1MoVZvojjue9TJ0Nym8G_FxByxSNK4PNq",
+  "1zrtrINK1KMsP1ya91ORt9_U4tVzZyUTG",
+].map((id, index) => ({
   id: `motilal-folder-reel-${index + 1}`,
-  title,
+  title: `Motilal Oswal | Reel ${String(index + 1).padStart(2, "0")}`,
   category: "Short-Form / Branded Social",
   format: "short" as const,
   embedUrl: drivePreview(id),
@@ -278,10 +292,36 @@ const folderShortProjects: Project[] = [
   aspectRatio: "9:16" as const,
   featured: false,
   displayOrder: 70 + index,
-  description: "Short-form branded social edit organized from the Motilal Oswal Google Drive work folder.",
+  description: "A short-form social edit for Motilal Oswal.",
   tags: ["Short-Form", "Branded", "Social", "Editing"],
   stickers: [`M${index + 1}`, "REEL"],
 }));
+
+// Keep the original artwork and switch playback only for verified uploads.
+const uploads: Partial<Record<string, string>> = {
+  "short-form-2": "B2H6aPEg_nU",
+  "short-form-3": "9U-ziSDbisA",
+  "short-form-4": "lQyAGtMBcDA",
+  "short-form-7": "LgV2BMfTvQg",
+  "ai-short-01": "c-5cB6TeP3o",
+  "ai-short-02": "r7HBkdMSAhE",
+  "google-short-1": "0g7gFM8dHWY",
+  "google-short-2": "FJEWpu5pFg4",
+  "google-short-3": "_805G7cU9mk",
+  "tesla-car-animation": "h3QAmxHD3lc",
+  "car-race-vox-pop": "3H62bHmpdp0",
+  "long-drive-work": "IhS8VYwWRlI",
+  "short-form-1": "9gS-VuHh48E",
+  "short-form-8": "du3M0WLHiww",
+  "short-form-10": "qd5KQlvbiE0",
+  "short-form-12": "uH7X7dKOVoI",
+  "motilal-folder-reel-1": "_h2vqAlWt1g",
+  "motilal-folder-reel-2": "--9EUf0u3OI",
+  "motilal-folder-reel-3": "rZKUruOzEk8",
+  "motilal-folder-reel-4": "uN4MwX1HMM0",
+  "motilal-folder-reel-5": "OACDEn8dEKo",
+  "motilal-folder-reel-6": "SZQ6CIRZNZ0",
+};
 
 export const projects: Project[] = [
   ...featuredProjects,
@@ -290,4 +330,8 @@ export const projects: Project[] = [
   ...longFormProjects,
   ...aiProjects,
   ...folderShortProjects,
-].sort((a, b) => a.displayOrder - b.displayOrder);
+].map((project) => {
+  const youtubeId = uploads[project.id];
+  if (!youtubeId) return project;
+  return { ...project, youtubeId, embedUrl: undefined, originalUrl: `https://youtu.be/${youtubeId}` };
+}).sort((a, b) => a.displayOrder - b.displayOrder);
