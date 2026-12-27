@@ -38,14 +38,15 @@ const featuredProjects: Project[] = [
     poster: youtubePoster("MzFzaYS5Ku8"),
     aspectRatio: "16:9",
     featured: true,
-    displayOrder: 6,
+    displayOrder: 1,
+    stickers: ["01", "INTRO"],
     duration: "0:48",
     description: "Opening sequence for a video about November placements.",
     tags: ["Education", "Video Editing", "Intro"],
   },
   {
     id: "tesla-car-animation",
-    title: "Tesla car animation",
+    title: "Tesla Car Animation",
     category: "Motion Design / Automotive Animation",
     format: "short",
     embedUrl: drivePreview("1UlTHLaQ3pKereafpAVN_bsyoZPEJ9xZa"),
@@ -53,14 +54,14 @@ const featuredProjects: Project[] = [
     poster: "/tesla-thumbnail-v2.png",
     aspectRatio: "16:9",
     featured: true,
-    displayOrder: 1,
+    displayOrder: 5,
     description: "An automotive motion design project exploring cinematic presentation, visual composition, dynamic movement, and rhythm-driven animation. The project focuses on creating an engaging visual experience through carefully coordinated motion and transitions.",
     tags: ["Motion Design", "Automotive", "Animation", "Rhythm"],
-    stickers: ["01", "MOTION"],
+    stickers: ["05", "MOTION"],
   },
   {
     id: "car-race-vox-pop",
-    title: "Car race scene- Vox Pop Style",
+    title: "Car Race Scene | Vox Pop Style",
     category: "Creative Video Editing / Motion Design",
     format: "short",
     embedUrl: drivePreview("1DVdOq6ziF0rR5WRafMNAJFiOaDAtQ58m"),
@@ -68,10 +69,10 @@ const featuredProjects: Project[] = [
     poster: drivePoster("1DVdOq6ziF0rR5WRafMNAJFiOaDAtQ58m"),
     aspectRatio: "16:9",
     featured: true,
-    displayOrder: 2,
+    displayOrder: 6,
     description: "A creative editing exploration combining automotive visuals with Vox Pop-inspired storytelling, energetic pacing, graphic elements, and dynamic visual transitions.",
     tags: ["Vox Pop", "Motion", "Automotive", "Editing"],
-    stickers: ["02", "CREATIVE"],
+    stickers: ["06", "CREATIVE"],
   },
   {
     id: "ganga-music-video",
@@ -83,11 +84,11 @@ const featuredProjects: Project[] = [
     poster: youtubePoster("HmfzBlOQ9pA"),
     aspectRatio: "16:9",
     featured: true,
-    displayOrder: 3,
+    displayOrder: 2,
     description: "A collaborative music video editing project focused on visual storytelling, musical rhythm, cinematic sequencing, and emotional continuity. The editing brings together imagery and music to create an immersive viewing experience. Editors: Ayush Tirole & Ravinder Mrityunjay",
     editorCredits: "Ayush Tirole & Ravinder Mrityunjay",
     tags: ["Music Video", "Narrative", "Pacing", "DaVinci Resolve"],
-    stickers: ["03", "MUSIC"],
+    stickers: ["02", "MUSIC"],
   },
   {
     id: "ishan-podcast-500k",
@@ -99,10 +100,10 @@ const featuredProjects: Project[] = [
     poster: "https://img.youtube.com/vi/TJsAfVqJUKA/maxresdefault.jpg",
     aspectRatio: "16:9",
     featured: true,
-    displayOrder: 4,
+    displayOrder: 3,
     description: "A long-form podcast editing project centred on the video editing industry, creative careers, and professional growth. The editing approach prioritises conversational flow, visual continuity, audience engagement, and clear storytelling.",
     tags: ["Podcast", "Pacing", "Post-Production", "YouTube"],
-    stickers: ["04", "PODCAST"],
+    stickers: ["03", "PODCAST"],
   },
   {
     id: "ishan-podcast-300k",
@@ -114,10 +115,10 @@ const featuredProjects: Project[] = [
     poster: "https://img.youtube.com/vi/aIi4IIeSsw0/maxresdefault.jpg",
     aspectRatio: "16:9",
     featured: true,
-    displayOrder: 5,
+    displayOrder: 4,
     description: "A long-form conversational video editing project focused on wealth creation, personal growth, and practical insights. The editing maintains a structured narrative, natural conversational rhythm, and consistent visual presentation throughout the extended runtime.",
     tags: ["Podcast", "Retention", "Clean Cuts", "YouTube"],
-    stickers: ["05", "PODCAST"],
+    stickers: ["04", "PODCAST"],
   },
 ];
 
@@ -297,7 +298,6 @@ const folderShortProjects: Project[] = [
   stickers: [`M${index + 1}`, "REEL"],
 }));
 
-// Keep the original artwork and switch playback only for verified uploads.
 const uploads: Partial<Record<string, string>> = {
   "short-form-2": "B2H6aPEg_nU",
   "short-form-3": "9U-ziSDbisA",
@@ -331,7 +331,24 @@ export const projects: Project[] = [
   ...aiProjects,
   ...folderShortProjects,
 ].map((project) => {
+  if (project.format === "short" && project.id !== "november-placement-intro") {
+    const assetPath = `/edits/${project.id}`;
+    return {
+      ...project,
+      youtubeId: undefined,
+      embedUrl: `${assetPath}.mp4`,
+      originalUrl: undefined,
+      poster: project.poster.startsWith("/") ? project.poster : `${assetPath}.jpg`,
+    };
+  }
+
   const youtubeId = uploads[project.id];
   if (!youtubeId) return project;
-  return { ...project, youtubeId, embedUrl: undefined, originalUrl: `https://youtu.be/${youtubeId}` };
+  return {
+    ...project,
+    youtubeId,
+    embedUrl: undefined,
+    originalUrl: `https://youtu.be/${youtubeId}`,
+    poster: project.poster.startsWith("/") ? project.poster : `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
+  };
 }).sort((a, b) => a.displayOrder - b.displayOrder);
